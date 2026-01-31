@@ -1,0 +1,55 @@
+[log]
+  level = "ERROR"
+# level = "INFO"
+# level = "DEBUG"
+
+[providers]
+  [providers.docker]
+    exposedByDefault = false
+    endpoint = "unix:///var/run/docker.sock"
+    network = "traefik_proxy"
+  [providers.file]
+    filename = "/etc/traefik/dynamic.yml"
+
+[api]
+  dashboard = false
+
+  # https://doc.traefik.io/traefik/routing/entrypoints/#redirection
+  [entryPoints.web]
+    address = ":80"
+
+    [entryPoints.web.http]
+      [entryPoints.web.http.redirections]
+        [entryPoints.web.http.redirections.entryPoint]
+          to = "websecure"
+          scheme = "https"
+
+    [entryPoints.web.transport]
+      [entryPoints.web.transport.respondingTimeouts]
+        readTimeout = "3600s"
+        idleTimeout = "3600s"
+        writeTimeout = "3600s"
+
+  [entryPoints.websecure]
+    address = ":443"
+	[entryPoints.websecure.http.tls]
+	  certResolver = "default"
+    [entryPoints.websecure.transport]
+      [entryPoints.websecure.transport.respondingTimeouts]
+        readTimeout = "3600s"
+        idleTimeout = "3600s"
+        writeTimeout = "3600s"
+
+
+[certificatesResolvers]
+  [certificatesResolvers.porkbun_dns.acme]
+    email = "mail@example.com"
+    storage = "/etc/traefik/ACME/acme.json"
+    [certificatesResolvers.porkbun_dns.acme.dnsChallenge]
+      provider = "porkbun"
+      delayBeforeCheck = 0
+
+  [certificatesResolvers.default.acme]
+    email = "mail@example.com"
+    storage = "/etc/traefik/ACME/acme.json"
+    [certificatesResolvers.default.acme.tlsChallenge]

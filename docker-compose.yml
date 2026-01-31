@@ -1,0 +1,37 @@
+#version: '3.7'
+
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./konfigurace:/etc/traefik
+    environment:
+      - PORKBUN_API_KEY=xxx
+      - PORKBUN_SECRET_API_KEY=xxx
+    networks:
+      - traefik_proxy
+      - default
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: always
+
+  #watchtower:
+  #  image: containrrr/watchtower:latest
+  #  container_name: watchtower
+  #  restart: unless-stopped
+  #  volumes:
+  #    - /etc/localtime:/etc/localtime:ro
+  #    - /etc/timezone:/etc/timezone:ro
+  #    - /var/run/docker.sock:/var/run/docker.sock
+
+networks:
+  traefik_proxy:
+    name: traefik_proxy
+    external: true
+  default:
+    driver: bridge
